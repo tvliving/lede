@@ -102,6 +102,8 @@ jobs:
           echo "===== feeds ====="
           ./scripts/feeds update -a > feeds.log 2>&1 || echo "::warning::feeds update 有报错（不一定是致命）"
           ./scripts/feeds install -a >> feeds.log 2>&1 || echo "::warning::feeds install 有报错（不一定是致命）"
+          echo "===== 对齐官方机型 UI ====="
+          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" .
 
           # .config 是在 feeds 之前生成的，此时包元数据还不全（日志里会出现
           # "your configuration is out of sync"）。装完 feeds 再 defconfig 一次，
