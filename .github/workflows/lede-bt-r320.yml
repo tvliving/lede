@@ -305,7 +305,7 @@ jobs:
             echo "### Lede for Globitel BT-R320 (MT7981B + eMMC)"
             echo "- 源码：[tvliving/lede](${REPO_URL}/tree/${REPO_BRANCH})"
             echo "- 编译时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S') (UTC+8)"
-            echo "- 默认 IP：192.168.1.1 / 用户名 root / 密码：无"
+            echo "- 默认 IP：192.168.2.1 / 用户名 root / 密码：无"
             echo "- WiFi：mt76（kmod-mt7915e）+ 2.4G/5G 双频，LuCI 网络→无线可用"
             echo "- 机型：Globitel BT-R320（MT7981B + MT7531AE + eMMC，lan1/2/3 + wan）"
             echo "- 升级：sysupgrade-tar（内核 FIT 独立分区 + rootfs 独立分区，root=PARTLABEL=rootfs）"

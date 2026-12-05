@@ -7,7 +7,7 @@ on:
       packages:
         description: '1、额外固件包（空格分隔，默认已含 LuCI 中文界面）'
         required: false
-        default: 'luci luci-compat luci-i18n-base-zh-cn'
+        default: 'luci luci-compat luci-i18n-base-zh-cn luci-app-store'
       make_release:
         description: '2、是否发布到 Release'
         required: false
@@ -245,6 +245,15 @@ jobs:
           lines += ["CONFIG_PACKAGE_luci-theme-vantage=y",
                     "# CONFIG_PACKAGE_luci-theme-argon is not set",
                     "# CONFIG_PACKAGE_luci-app-argon-config is not set"]
+          # TR3000 512M（≥128M）：iStore 软件中心 + 强制中文首启，与全仓库策略一致。
+          # 这里显式写入而非依赖 PACKAGES 入参，避免 workflow_dispatch 传自定义
+          # packages 时把 store 覆盖掉（run 里 default 缺 store 曾导致刷机无市场）。
+          lines += ["CONFIG_PACKAGE_luci-app-store=y",
+                    "CONFIG_PACKAGE_luci-lib-taskd=y",
+                    "CONFIG_PACKAGE_luci-lib-xterm=y",
+                    "CONFIG_PACKAGE_taskd=y",
+                    "CONFIG_PACKAGE_xz-utils=y",
+                    "CONFIG_LUCI_LANG_zh_Hans=y"]
 
           # 上轮 verify 发现的多余机型（defconfig 自动多开的），本回合显式关掉
           if os.path.exists("fix.txt"):
@@ -255,6 +264,18 @@ jobs:
           open(".config", "w").write("\n".join(lines) + "\n")
           open("wanted.json", "w").write(json.dumps(wanted, indent=1))
           PY
+          # 首启强制简体中文（保留英文语言包可切换）与 iStore taskd 自启
+          mkdir -p files/etc/uci-defaults
+          cat > files/etc/uci-defaults/99-default-lang <<'UCI'
+          #!/bin/sh
+          uci -q batch <<-EOT
+          	set luci.main.lang='zh_cn'
+          	commit luci
+          EOT
+          [ -x /etc/init.d/taskd ] && { /etc/init.d/taskd enable; /etc/init.d/taskd start 2>/dev/null || true; }
+          exit 0
+          UCI
+          chmod +x files/etc/uci-defaults/99-default-lang
 
           cat > verify_config.py <<'PY'
           import os, re, sys, json

@@ -308,7 +308,7 @@ jobs:
             echo "- 启动：KERNEL_IN_UBI + sysupgrade-tar，沿用现有 256M U-Boot，不刷 preloader/fip"
             echo "- WiFi：mt76（kmod-mt7915e）+ factory eeprom 校准，2.4G/5G 双频"
             echo "- 首页：标准 LuCI 概览 + luci-app-store 软件中心 + 全量简体中文包"
-            echo "- 默认 IP：192.168.1.1 / 用户名 root / 密码：无"
+            echo "- 默认 IP：192.168.2.1 / 用户名 root / 密码：无"
             echo ""
             echo "> ⚠️ 必须是硬改 256M Flash 且 U-Boot 为 256M 大分区版，128M 的 U-Boot 会启动失败"
             echo "### 固件列表"

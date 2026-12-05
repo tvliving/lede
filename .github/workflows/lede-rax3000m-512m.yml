@@ -317,7 +317,7 @@ jobs:
             echo "- 产物：factory.bin（UBI 首次刷入）+ sysupgrade.bin（后续升级），两者缺一不可"
             echo "- WiFi：mt76（kmod-mt7915e）+ factory eeprom 校准，2.4G/5G 双频"
             echo "- 首页：标准 LuCI 概览 + luci-app-store 软件中心 + 全量简体中文包"
-            echo "- 默认 IP：192.168.1.1 / 用户名 root / 密码：无"
+            echo "- 默认 IP：192.168.2.1 / 用户名 root / 密码：无"
             echo ""
             echo "> ⚠️ 必须是硬改 512M Flash 且 U-Boot 为 512M 大分区版（FIP 内含 512m 布局），128M/256M 的 U-Boot 会启动失败"
             echo "### 固件列表"

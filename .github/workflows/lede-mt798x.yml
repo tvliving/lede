@@ -323,7 +323,7 @@ jobs:
               echo "### Lede for $chip"
               echo "- 源码：[tvliving/lede](${REPO_URL}/tree/${REPO_BRANCH})"
               echo "- 编译时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S') (UTC+8)"
-              echo "- 默认 IP：192.168.1.1 / 用户名 root / 密码：无"
+              echo "- 默认 IP：192.168.2.1 / 用户名 root / 密码：无"
               echo "### 固件列表"
               ls "$dir"
             } > notes_$chip.md
