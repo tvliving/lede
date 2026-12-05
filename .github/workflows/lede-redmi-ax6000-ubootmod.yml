@@ -305,6 +305,7 @@ jobs:
           # 部分仓库的 customize.sh 是 CRLF 行尾，直接执行会报 command not found
           sed -i 's/\r$//' scripts/customize.sh
           bash scripts/customize.sh openwrt
+          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" openwrt
 
       - name: 收敛到 xiaomi_redmi-router-ax6000-ubootmod + PassWall + 校验
         run: |
