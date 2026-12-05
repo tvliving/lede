@@ -600,6 +600,7 @@ jobs:
           # 部分仓库的 customize.sh 是 CRLF 行尾，直接 bash 执行会报 $'\r': command not found
           sed -i 's/\r$//' scripts/customize.sh
           bash scripts/customize.sh openwrt
+          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" openwrt
 
       - name: 统一 99-wifi-boost 为 HE80（CN 下 HE160 不稳）
         if: steps.pick.outputs.selected != 'false' && steps.packcheck.outputs.selected != 'false'
