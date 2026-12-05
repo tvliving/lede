@@ -54,6 +54,11 @@ jobs:
           ./scripts/feeds install -a
           cat package/libs/gettext-full/Makefile | sed -n '1,45p'
 
+
+      - name: 对齐官方机型 UI（单一首页 + 中文向导 + iStore 中文）
+        working-directory: ${{ github.workspace }}/lede
+        run: |
+          bash scripts/align-official-ui.sh .
       - name: 生成最简配置
         working-directory: ${{ github.workspace }}/lede
         run: |
