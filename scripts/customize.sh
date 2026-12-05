@@ -89,9 +89,9 @@ EOF
 chmod +x files/etc/uci-defaults/99-default-theme
 cat > files/etc/uci-defaults/98-lan-ip <<'EOF'
 #!/bin/sh
-# 后台管理地址固定 192.168.110.1（board.d 生成的 lan 配置在这里改写，首启生效）
+# 后台管理地址固定 192.168.2.1（board.d 生成的 lan 配置在这里改写，首启生效）
 uci -q batch <<-EOT
-	set network.lan.ipaddr='192.168.110.1'
+	set network.lan.ipaddr='192.168.2.1'
 	set network.lan.netmask='255.255.255.0'
 	commit network
 	set dhcp.lan.start='100'
