@@ -118,7 +118,7 @@ jobs:
           # iStore 界面中文化：store.lua 的 vue_lang() 回退按 LuCI 语言映射（zh* -> zh-cn）
           fx=$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name fix-istore-lang.sh 2>/dev/null | head -1)
           if [ -n "$fx" ]; then bash "$fx" .; else echo "::warning::未找到 fix-istore-lang.sh，iStore 语言未处理"; fi
-          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" .
+          bash "$GITHUB_WORKSPACE/lede/scripts/align-official-ui.sh" .
 
       - name: 扩分区到 512M（dts + filogic.mk IMAGE_SIZE）
         working-directory: ${{ github.workspace }}/lede
