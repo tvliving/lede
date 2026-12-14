@@ -36,7 +36,8 @@ on:
         type: boolean
 
 concurrency:
-  group: lede-extra-platforms-${{ github.ref }}
+  # 按平台区分：避免补跑某平台时把另一平台已排队的 run 挤掉
+  group: lede-extra-platforms-${{ github.ref }}-${{ inputs.groups || 'ALL' }}
   cancel-in-progress: false
 
 permissions:
