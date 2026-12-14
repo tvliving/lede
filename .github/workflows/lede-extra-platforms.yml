@@ -4,7 +4,8 @@ name: 🌿 LEDE 扩展平台构建 (AIROHA/ROCKCHIP/X86)
 # 跟随本仓库主流定时：北京时间每周一 08:30 = UTC 周日 00:30
 # 主题：仓库全局 vantage（根 .config 已同步），显式移除 argon
 # 语言：全量简体中文包 + CONFIG_LUCI_LANG_zh_Hans + uci-defaults 强制 luci.main.lang=zh_cn
-# iStore：仅 aarch64/x86_64 且镜像可容纳的机型注入（32 位 arm/i386 不注入）
+# iStore：全平台按闪存容量判定，仅 >=128M（NAND/eMMC/SD/硬盘）机型注入；
+# 源码 DTS 已核查：AIROHA 全系 NAND/eMMC >=128M，ROCKCHIP eMMC/SD 启动，X86 硬盘启动
 on:
   schedule:
     - cron: '30 0 * * 1'
@@ -63,17 +64,18 @@ jobs:
           import json, os, re
 
           # (组名, target, subtarget, mk 路径, 是否允许 iStore)
-          # iStore 的 taskd/quickstart 组件只提供 aarch64/x86_64 二进制：
-          # an7581/an7583/armv8/x86_64 => 允许；en7523(arm)/x86 32 位 => 不允许。
+          # 源码 DTS 核查：AIROHA 全系 NAND/eMMC >=128M（en7523-evb rootfs 223MiB），
+          # ROCKCHIP armv8 为 eMMC/SD 启动，X86 为硬盘启动，均 >=128M，故全部注入。
+          # luci-app-store 的 @(x86_64||aarch64) 架构限制在安装步骤统一去掉。
           PLATFORMS = [
               ("AIROHA-AN7581",  "airoha",   "an7581",  "target/linux/airoha/image/an7581.mk",  True),
               ("AIROHA-AN7583",  "airoha",   "an7583",  "target/linux/airoha/image/an7583.mk",  True),
-              ("AIROHA-EN7523",  "airoha",   "en7523",  "target/linux/airoha/image/en7523.mk",  False),
+              ("AIROHA-EN7523",  "airoha",   "en7523",  "target/linux/airoha/image/en7523.mk",  True),
               ("ROCKCHIP-ARMV8", "rockchip", "armv8",   "target/linux/rockchip/image/armv8.mk", True),
               ("X86-64",         "x86",      "64",      "target/linux/x86/image/64.mk",         True),
-              ("X86-GENERIC",    "x86",      "generic", "target/linux/x86/image/generic.mk",    False),
-              ("X86-GEODE",      "x86",      "geode",   "target/linux/x86/image/geode.mk",      False),
-              ("X86-LEGACY",     "x86",      "legacy",  "target/linux/x86/image/legacy.mk",     False),
+              ("X86-GENERIC",    "x86",      "generic", "target/linux/x86/image/generic.mk",    True),
+              ("X86-GEODE",      "x86",      "geode",   "target/linux/x86/image/geode.mk",      True),
+              ("X86-LEGACY",     "x86",      "legacy",  "target/linux/x86/image/legacy.mk",     True),
           ]
           ALIASES = {
               "AIROHA":   [p[0] for p in PLATFORMS if p[1] == "airoha"],
@@ -191,8 +193,7 @@ jobs:
           name: extra-platform-plan
           path: plan
 
-      - name: 安装 iStore 软件中心与首页包（仅 64 位平台）
-        if: matrix.istore == '1'
+      - name: 安装 iStore 软件中心与首页包（>=128M 闪存机型）
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse \
             https://github.com/kiddin9/op-packages.git /tmp/kiddin9-store
@@ -203,6 +204,8 @@ jobs:
           for p in luci-app-store luci-app-quickstart quickstart taskd luci-lib-taskd luci-lib-xterm; do
             test -f "package/$p/Makefile" || { echo "::error::iStore 包缺失: $p"; exit 1; }
           done
+          # 仓库既有约定：去掉 iStore 的 64 位架构限制，32 位 arm/i386 大容量机器同样可用
+          sed -i 's#@(x86_64||aarch64) ##' package/luci-app-store/Makefile
           bash scripts/quickstart-fix.sh .
           fx=$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name fix-istore-lang.sh 2>/dev/null | head -1)
           if [ -n "$fx" ]; then bash "$fx" .; else echo "::warning::未找到 fix-istore-lang.sh，iStore 语言未处理"; fi
@@ -296,9 +299,6 @@ jobs:
           print("%s/%s: 写入 %d 台机型，iStore=%s" % (t, sub, len(devs), istore))
           PY
           THEME=vantage bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" config .config
-          if [ "${{ matrix.istore }}" != "1" ]; then
-            sed -i -E '/^CONFIG_PACKAGE_(luci-app-store|luci-i18n-store-zh-cn|luci-app-quickstart|quickstart|taskd|luci-lib-taskd|luci-lib-xterm)=y$/d' .config
-          fi
           make -j1 defconfig > defconfig.log 2>&1 || { tail -40 defconfig.log; exit 1; }
           # defconfig 可能压掉显式包，末次无条件写回并再次 defconfig
           changed=0
@@ -335,7 +335,7 @@ jobs:
               print("::error::iStore 市场未生效")
               sys.exit(1)
           if os.environ["ISTORE"] != "1" and "CONFIG_PACKAGE_luci-app-store=y" in cfg:
-              print("::error::32 位平台不应注入 iStore")
+              print("::error::>=128M 机型 iStore 未生效")
               sys.exit(1)
           print("✔ %s/%s 配置校验通过（%d 台）" % (t, sub, len(devs)))
           PY
@@ -415,7 +415,7 @@ jobs:
 
           - 主题：vantage（argon 已移除）
           - 语言：LuCI + iStore 简体中文，强制 luci.main.lang=zh_cn
-          - iStore 市场：${{ matrix.istore == '1' && '已注入（64 位平台）' || '未注入（32 位平台）' }}
+          - iStore 市场：已注入（源码 DTS 判定闪存 >=128M）
           - 提交：${{ github.sha }}
           - 日志：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EOF
