@@ -254,6 +254,16 @@ jobs:
               || { echo "::error::rk3308 bl31 版本修补失败"; exit 1; }
             echo "✔ rk3308 bl31 v2.27->v2.26, ddr v2.10->v2.09"
           fi
+          # U-Boot 侧同样写死了 v2.27/v2.10：只改 rkbin 会让 binman 仍去找 v2.10 文件，
+          # 编译 40 分钟后报 rk3308_ddr_589MHz_uart2_m1_v2.10.bin missing，必须同步改
+          if [ -f package/boot/uboot-rockchip/Makefile ]; then
+            sed -i 's/rk3308_bl31_v2\.27\.elf/rk3308_bl31_v2.26.elf/' package/boot/uboot-rockchip/Makefile
+            sed -i 's/rk3308_ddr_589MHz_uart2_m1_v2\.10\.bin/rk3308_ddr_589MHz_uart2_m1_v2.09.bin/' package/boot/uboot-rockchip/Makefile
+            grep -q 'rk3308_bl31_v2.26.elf' package/boot/uboot-rockchip/Makefile \
+              && grep -q 'rk3308_ddr_589MHz_uart2_m1_v2.09.bin' package/boot/uboot-rockchip/Makefile \
+              || { echo "::error::uboot-rockchip rk3308 版本修补失败"; exit 1; }
+            echo "✔ uboot-rockchip: rk3308 bl31 v2.27->v2.26, ddr v2.10->v2.09"
+          fi
           # X86-GEODE: geos 机型 DEVICE_PACKAGES 用裸 tc，24.10 iproute2 已拆成 tc-tiny/tc-bpf/tc-full
           if [ -f target/linux/x86/image/geode.mk ]; then
             sed -i -E 's/([[:space:]])tc$/\1tc-tiny/' target/linux/x86/image/geode.mk
