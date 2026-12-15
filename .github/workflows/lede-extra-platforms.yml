@@ -378,6 +378,23 @@ jobs:
           print("✔ %s/%s 配置校验通过（%d 台）" % (t, sub, len(devs)))
           PY
 
+      - name: 预下载 erofs-utils 源码（git.kernel.org 偶发超时）
+        run: |
+          mkdir -p dl
+          URL="https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git/snapshot/erofs-utils-1.8.10.tar.gz"
+          HASH="05eb4edebe11decce6ecb34e98d2f80c8cd283c2f2967d8ba7efd58418570514"
+          if [ ! -s dl/erofs-utils-1.8.10.tar.gz ]; then
+            for i in 1 2 3; do
+              echo ">>> 下载 erofs-utils ($i/3)"
+              curl -fsSL --connect-timeout 30 --max-time 300 \
+                -o dl/erofs-utils-1.8.10.tar.gz "$URL" && break
+              rm -f dl/erofs-utils-1.8.10.tar.gz
+              sleep 10
+            done
+          fi
+          # 与 tools/erofs-utils/Makefile 的 PKG_HASH 一致，避免 OpenWrt 重新下载
+          echo "$HASH  dl/erofs-utils-1.8.10.tar.gz" | sha256sum -c -
+
       - name: 预下载软件包
         run: make download -j8 || echo "::warning::make download 有失败项，构建时会重试"
 
