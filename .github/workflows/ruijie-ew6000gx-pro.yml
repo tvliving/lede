@@ -622,7 +622,7 @@ jobs:
           echo 'CONFIG_IMAGEOPT=y' >> .config
           echo 'CONFIG_VERSIONOPT=y' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt openwrt/.config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
 
           # 只保留本机型：MULTI_PROFILE 下 defconfig 会把同 subtarget 的所有机型一起打开
           python3 - "$DEV" <<'PY'
@@ -761,7 +761,7 @@ jobs:
 
       - name: 统一 UI / iStore / MT798x WiFi 硬校验
         run: |
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify openwrt openwrt/.config openwrt/bin/targets
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify openwrt .config bin/targets
       - name: 上传编译日志（失败时）
         if: failure()
         uses: actions/upload-artifact@v4

@@ -162,7 +162,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" config .config
           echo "CONFIG_CCACHE=y" >> .config  # 启用 ccache 加速
           make defconfig > /dev/null
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force src src/.config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force src .config
 
           # defconfig 可能把 choice/依赖压回默认值，以下关键项显式回填。
           # 128M 闪存机型：显式确保完整 LuCI Web 后台，防止刷机后只能 SSH、无网页管理。
@@ -296,7 +296,7 @@ jobs:
 
       - name: 统一 UI / iStore / MT798x WiFi 硬校验
         run: |
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify src src/.config src/bin/targets
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify src .config bin/targets
       - name: 上传编译日志（失败时）
         if: failure()
         uses: actions/upload-artifact@v4

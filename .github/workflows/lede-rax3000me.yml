@@ -321,7 +321,7 @@ jobs:
           echo 'CONFIG_IMAGEOPT=y' >> .config
           echo 'CONFIG_VERSIONOPT=y' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt openwrt/.config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
 
           python3 - "$DEVICE" <<'PY'
           import sys
@@ -453,7 +453,7 @@ jobs:
 
       - name: 统一 UI / iStore / MT798x WiFi 硬校验
         run: |
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify openwrt openwrt/.config openwrt/bin/targets
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify openwrt .config bin/targets
       - name: 产物硬校验（官方设备产物齐全）
         run: |
           set -uo pipefail
