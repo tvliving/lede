@@ -71,7 +71,7 @@ jobs:
             echo "CONFIG_PACKAGE_libintl-full=y"
           } > .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
+          bash "scripts/lede-ui.sh" force . .config
 
       - name: 安装 tools（gettext 依赖 gnulib/libtool 等 host 工具）
         working-directory: ${{ github.workspace }}/lede
@@ -95,7 +95,7 @@ jobs:
       - name: 统一 UI / iStore / MT798x WiFi 硬校验
         working-directory: ${{ github.workspace }}/lede
         run: |
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
+          bash "scripts/lede-ui.sh" verify . .config bin/targets
       - name: 失败时收集关键信息
         if: failure()
         working-directory: ${{ github.workspace }}/lede

@@ -101,7 +101,7 @@ jobs:
           # iStore 界面中文化：store.lua 的 vue_lang() 回退按 LuCI 语言映射（zh* -> zh-cn）
           fx=$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name fix-istore-lang.sh 2>/dev/null | head -1)
           if [ -n "$fx" ]; then bash "$fx" .; else echo "::warning::未找到 fix-istore-lang.sh，iStore 语言未处理"; fi
-          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" .
+          bash "scripts/align-official-ui.sh" .
 
       #===============================================================================
       # 闪存验证（与 tvliving/Kwrt 同一套判定）：逐机型核对 dts 分区/镜像尺寸，
@@ -232,7 +232,7 @@ jobs:
               echo "# CONFIG_PACKAGE_luci-app-argon-config is not set"
             } > .config
             make defconfig
-            bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
+            bash "scripts/lede-ui.sh" force . .config
             # 简体中文语言包：全量枚举选入（kconfig 只保留 app 已选中的那些）
             awk '/^[[:space:]]*config PACKAGE_luci-i18n-.+-zh-cn$/{print "CONFIG_"$2"=y"}' tmp/.config-package.in >> .config
             echo "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" >> .config
@@ -297,7 +297,7 @@ jobs:
       - name: 统一 UI / iStore / MT798x WiFi 硬校验
         working-directory: ${{ github.workspace }}/lede
         run: |
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
+          bash "scripts/lede-ui.sh" verify . .config bin/targets
       - name: 产物改名（openwrt- → lede-）
         run: |
           shopt -s nullglob
