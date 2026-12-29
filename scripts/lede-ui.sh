@@ -198,7 +198,15 @@ cmd_force() {
   fi
   echo "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" >> "$CFG"
   make defconfig >/dev/null
-  grep -qE '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y$' "$CFG" || die "简体中文语言包未生效"
+  # 诊断类 workflow 可能只做 checkout + defconfig 而不装 feeds，此时 Kconfig 里
+  # 根本不存在 luci-i18n-base-zh-cn，make defconfig 会静默丢弃该符号；
+  # 仅在 feeds 已安装（Kconfig 存在该符号）时做强制中文断言，避免误伤诊断流程。
+  if [ -f tmp/.config-package.in ] && \
+     grep -qE '^[[:space:]]*config PACKAGE_luci-i18n-base-zh-cn$' tmp/.config-package.in; then
+    grep -qE '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y$' "$CFG" || die "简体中文语言包未生效"
+  else
+    log "::warning::feeds 未安装（无 luci-i18n-base-zh-cn Kconfig），跳过中文语言包断言"
+  fi
   grep -qE '^CONFIG_LUCI_LANG_zh_Hans=y$' "$CFG" || die "LUCI_LANG_zh_Hans 未生效"
   log "force 完成（中文 + Quickstart + iStore 依赖已收敛）"
 }
