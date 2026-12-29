@@ -331,6 +331,7 @@ jobs:
               echo "::error::make defconfig 执行失败"
               exit 1
             fi
+            bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
 
             vrc=0
             python3 verify_config.py || vrc=$?
@@ -426,6 +427,9 @@ jobs:
             exit 1
           fi
 
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
       - name: 失败诊断
         if: failure()
         run: |

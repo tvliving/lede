@@ -338,6 +338,7 @@ jobs:
           PY
           THEME=vantage bash "$GITHUB_WORKSPACE/.github/scripts/vendor.sh" config .config
           make -j1 defconfig > defconfig.log 2>&1 || { tail -40 defconfig.log; exit 1; }
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           # defconfig 可能压掉显式包，末次无条件写回并再次 defconfig
           changed=0
           for p in luci luci-base luci-compat uhttpd default-settings curl tar libacl libattr liblzma luci-theme-vantage; do
@@ -422,6 +423,9 @@ jobs:
             exit 1
           fi
 
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
       - name: 失败诊断
         if: failure()
         run: |

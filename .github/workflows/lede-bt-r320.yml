@@ -109,7 +109,7 @@ jobs:
           # iStore 界面中文化：store.lua 的 vue_lang() 回退按 LuCI 语言映射（zh* -> zh-cn）
           fx=$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name fix-istore-lang.sh 2>/dev/null | head -1)
           if [ -n "$fx" ]; then bash "$fx" .; else echo "::warning::未找到 fix-istore-lang.sh，iStore 语言未处理"; fi
-          bash "$GITHUB_WORKSPACE/lede/scripts/align-official-ui.sh" .
+          bash "$GITHUB_WORKSPACE/scripts/align-official-ui.sh" .
 
       - name: 生成配置（BT-R320 + WiFi 驱动全量选入）
         working-directory: ${{ github.workspace }}/lede
@@ -148,6 +148,7 @@ jobs:
             echo "# CONFIG_PACKAGE_luci-app-argon-config is not set"
           } > .config
           make defconfig
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
 
           # 全量简体中文语言包：把这次构建里所有存在的 luci-i18n-*-zh-cn 显式选入
           awk '/^config PACKAGE_luci-i18n-.+-zh-cn$/{print $2"=y"}' tmp/.config-package.in >> .config
@@ -270,6 +271,10 @@ jobs:
           echo ">>> ✅ 完成，共 $n 个固件"
 
       # 失败时把日志带出来，不用再靠日志尾部猜失败点
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        working-directory: ${{ github.workspace }}/lede
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
       - name: 上传构建日志（失败时）
         if: failure()
         uses: actions/upload-artifact@v4

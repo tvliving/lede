@@ -103,18 +103,11 @@ exit 0
 EOF
 chmod +x files/etc/uci-defaults/98-lan-ip
 
-echo "== 6/6 后台首页 =="
-# 曾经 vendor 过 kiddin9/op-packages 的 quickstart 当首页，实机验证不行：
-# 它的 home.htm 是独立的单页壳子，前端要靠 /admin/quickstart/* 的 XHR 拉数据，
-# 精简固件里后端守护进程拉不起来，XHR 一失败整页就只剩「正在加载首页...」，
-# 连带侧边栏都没有（vantage 的 rail 由页面自身渲染）。
-# 现在恢复标准 LuCI 布局：状态 -> 概览作为登录后首页，侧边栏和菜单都在。
-# 需要 quickstart 时把下面 5 行取消注释即可（脚本已兼容 apk 版本号问题）。
-# if [ ! -f package/luci-app-quickstart/Makefile ]; then
-#   bash "$(dirname "$0")/vendor-quickstart.sh" .
-# fi
-# bash "$(dirname "$0")/quickstart-fix.sh" .
-echo "[ok] 使用标准 LuCI 首页（状态-概览），不引入 quickstart"
+echo "== 6/6 Quickstart 首页 + iStore 左侧菜单 + 强制中文 =="
+# 2026-12-29 全仓统一：首次登录直达 Quickstart（中文网络向导 + iStore 入口），
+# iStore 放到左侧一级菜单，>=128M 机型注入五件套，逻辑单点维护在 lede-ui.sh。
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bash "$HERE/lede-ui.sh" prepare "$(pwd)"
 
 echo "== 7/7 品牌 + 默认展开左侧导航 =="
 # 7.1 品牌：把 VERSION_DIST 默认值固定成 Lede。它是 /etc/openwrt_release 的

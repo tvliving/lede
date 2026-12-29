@@ -48,6 +48,7 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          bash scripts/lede-ui.sh prepare .
 
       - name: Configure Arm SystemReady ARMv8 generic
         run: |
@@ -70,6 +71,7 @@ jobs:
           )
           printf '%s\n' "${options[@]}" > .config
           make defconfig
+          bash scripts/lede-ui.sh force . .config
           for option in "${options[@]}"; do
             grep -Fx "$option" .config
           done
@@ -93,6 +95,7 @@ jobs:
 
       - name: Verify images and collect release assets
         run: |
+          bash scripts/lede-ui.sh verify . .config bin/targets
           set -euo pipefail
           images=bin/targets/armsr/armv8
           (cd "$images" && sha256sum -c sha256sums)

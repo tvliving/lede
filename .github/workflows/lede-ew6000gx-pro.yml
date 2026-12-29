@@ -91,6 +91,7 @@ jobs:
           # 产物名就会退回上游默认的 openwrt-*，这里固定成仓库名。
           printf 'CONFIG_IMAGEOPT=y\nCONFIG_VERSIONOPT=y\n' >> .config
           make defconfig
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           sed -i '/^CONFIG_VERSION_DIST=/d' .config
           echo 'CONFIG_VERSION_DIST="Lede"' >> .config
           grep -q '^CONFIG_VERSION_DIST="Lede"$' .config \
@@ -166,6 +167,9 @@ jobs:
             exit 1
           fi
 
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
       - name: 收集产物
         run: |
           mkdir -p out

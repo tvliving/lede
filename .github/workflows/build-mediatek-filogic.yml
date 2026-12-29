@@ -48,6 +48,7 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          bash scripts/lede-ui.sh prepare .
 
       - name: Configure and check all MediaTek Filogic profiles
         run: |
@@ -86,6 +87,7 @@ jobs:
           done < mediatek-filogic-devices.txt
           printf '%s\n' "${options[@]}" > .config
           make defconfig
+          bash scripts/lede-ui.sh force . .config
           for option in "${options[@]}"; do
             grep -Fx "$option" .config
           done
@@ -120,6 +122,7 @@ jobs:
 
       - name: Verify images and collect per-device manifests
         run: |
+          bash scripts/lede-ui.sh verify . .config bin/targets
           set -euo pipefail
           export LC_ALL=C
           images=bin/targets/mediatek/filogic

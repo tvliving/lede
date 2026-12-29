@@ -64,6 +64,7 @@ jobs:
             echo 'CONFIG_TARGET_x86_64_DEVICE_generic=y'
           } > .config
           make defconfig > /dev/null
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           echo 'CONFIG_PACKAGE_kmod-pcie_mhi=m' >> .config
           make defconfig > /dev/null
           grep -q '^CONFIG_TARGET_x86_64=y$' .config \
@@ -158,3 +159,6 @@ jobs:
           annotate "quectel_MHI 真实报错（尾部 60 行）" mhi.log 60
           annotate_grep "quectel_MHI 真实报错" mhi.log
           exit 1
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets

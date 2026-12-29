@@ -187,6 +187,7 @@ jobs:
       - name: Generate configuration file
         run: |
           make defconfig
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           # 简体中文语言包：全量枚举选入（LUCI_LANG_zh_Hans 的 DEFAULT 机制随上游易失效，
           # 直接按生成的包清单枚举 luci-i18n-*-zh-cn，kconfig 只保留 app 已选中的）
           awk '/^config PACKAGE_luci-i18n-.+-zh-cn$/{print $2"=y"}' tmp/.config-package.in >> .config
@@ -333,6 +334,9 @@ jobs:
           du -h --max-depth=1 ./build_dir
           du -h --max-depth=1 ./bin
 
+      - name: 统一 UI / iStore / MT798x WiFi 硬校验
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" verify . .config bin/targets
       - name: Prepare artifact
         run: |
           mkdir -p ./artifact/package
