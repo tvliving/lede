@@ -1,6 +1,10 @@
 #!/bin/bash
 # 主题换 vantage + 去 argon + iStore + 中文包（在源码根目录执行）
 set -e
+# 必须在 cd "${1:-.}" 之前解析脚本绝对路径：否则以相对路径调用
+# （bash scripts/customize.sh openwrt）时 cd 后 BASH_SOURCE 会指向
+# openwrt/scripts/，导致 lede-ui.sh / fix-istore-lang.sh / packages.txt 找不到。
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${1:-.}"
 
 echo "== 1/6 移除 argon =="
@@ -53,7 +57,7 @@ CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
 EOF
 
 echo "== 5.5/6 追加机型附加包（packages.txt 单点维护） =="
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HERE="$(cd "$SELF_DIR/.." && pwd)"
 PKGLIST="$HERE/devices-pack/ew6000gxpro/packages.txt"
 if [ -f "$PKGLIST" ]; then
   n=0
@@ -106,7 +110,7 @@ chmod +x files/etc/uci-defaults/98-lan-ip
 echo "== 6/6 Quickstart 首页 + iStore 左侧菜单 + 强制中文 =="
 # 2026-12-29 全仓统一：首次登录直达 Quickstart（中文网络向导 + iStore 入口），
 # iStore 放到左侧一级菜单，>=128M 机型注入五件套，逻辑单点维护在 lede-ui.sh。
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$SELF_DIR"
 bash "$HERE/lede-ui.sh" prepare "$(pwd)"
 
 echo "== 7/7 品牌 + 默认展开左侧导航 =="
@@ -165,6 +169,6 @@ PY
 chmod 755 files/etc/board.d/* 2>/dev/null || true
 
 # iStore 界面中文化（没有内置 iStore 的机型会自己跳过）
-bash "$(dirname "$0")/fix-istore-lang.sh" . || true
+bash "$SELF_DIR/fix-istore-lang.sh" . || true
 
 echo "[done] customize"

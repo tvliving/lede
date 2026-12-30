@@ -255,6 +255,11 @@ jobs:
                     "CONFIG_PACKAGE_taskd=y",
                     "CONFIG_PACKAGE_xz-utils=y",
                     "CONFIG_LUCI_LANG_zh_Hans=y"]
+          # TR3000（MT7981）显式选入无线固件：仅依赖 DEVICE_PACKAGES 时，
+          # MULTI_PROFILE/PER_DEVICE_ROOTFS 构建出的产物 manifest 不含固件包，
+          # 触发 lede-ui.sh verify 的「产物 manifest 缺 MT798x 无线固件」硬校验失败。
+          lines += ["CONFIG_PACKAGE_kmod-mt7981-firmware=y",
+                    "CONFIG_PACKAGE_mt7981-wo-firmware=y"]
 
           # 上轮 verify 发现的多余机型（defconfig 自动多开的），本回合显式关掉
           if os.path.exists("fix.txt"):
