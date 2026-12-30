@@ -584,7 +584,7 @@ jobs:
           echo 'CONFIG_IMAGEOPT=y' >> .config
           echo 'CONFIG_VERSIONOPT=y' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
 
           # 只保留本机型：MULTI_PROFILE 下 defconfig 会把同 subtarget 的所有机型一起打开
           python3 - "$DEV" <<'PY'

@@ -210,7 +210,7 @@ jobs:
           echo 'CONFIG_IMAGEOPT=y' >> .config
           echo 'CONFIG_VERSIONOPT=y' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           # customize.sh 已把 image-config.in 默认值固定为 Lede，defconfig 后应为 Lede
           grep -q '^CONFIG_VERSION_DIST="Lede"$' .config \
             || echo "::warning::VERSION_DIST 非 Lede，产物名可能不是 lede-*（不影响功能）"

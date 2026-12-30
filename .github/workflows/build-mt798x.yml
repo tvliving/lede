@@ -122,7 +122,7 @@ jobs:
           # 不一起打开时 make defconfig 会把 CONFIG_VERSION_DIST 丢掉。
           printf 'CONFIG_IMAGEOPT=y\nCONFIG_VERSIONOPT=y\nCONFIG_VERSION_DIST="Lede"\n' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
           sed -i '/^CONFIG_VERSION_DIST=/d' .config
           echo 'CONFIG_VERSION_DIST="Lede"' >> .config
           grep -q '^CONFIG_VERSION_DIST="Lede"$' .config || { echo "::error::VERSION_DIST 未生效（期望 lede-* 产物名）"; exit 1; }

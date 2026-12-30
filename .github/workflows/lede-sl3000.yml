@@ -725,7 +725,7 @@ jobs:
           echo 'CONFIG_IMAGEOPT=y' >> .config
           echo 'CONFIG_VERSIONOPT=y' >> .config
           make defconfig
-          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force openwrt .config
+          bash "$GITHUB_WORKSPACE/scripts/lede-ui.sh" force . .config
 
           python3 - "$DEVICE" <<'PY'
           import sys
