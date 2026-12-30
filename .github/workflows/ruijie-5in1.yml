@@ -646,9 +646,12 @@ jobs:
           grep -q '^CONFIG_PACKAGE_dropbear=y$' .config || { echo "::error::dropbear 未选中，SSH 不可用"; exit 1; }
           grep -qE '^CONFIG_PACKAGE_(wpad-basic-mbedtls|wpad-openssl|wpad-mbedtls|wpad)=y$' .config \
             || { echo "::error::wpad 未选中，无线无法起 AP"; exit 1; }
-          # 首页：标准 LuCI（状态-概览），不引入 quickstart（XHR 失败会白屏且丢侧边栏）
-          if grep -q '^CONFIG_PACKAGE_luci-app-quickstart=y$' .config; then
-            echo "::error::本仓库首页应为标准 LuCI，不应引入 quickstart"; exit 1
+          # 首页：2026-12-29 全仓统一 Quickstart 首页（中文网络向导 + iStore 入口）。
+          # 仅当源码 Kconfig 含 luci-app-quickstart 时强制启用；否则回落标准 LuCI 首页。
+          if [ -f tmp/.config-package.in ] &&              grep -qE '^[[:space:]]*config PACKAGE_luci-app-quickstart$' tmp/.config-package.in; then
+            grep -q '^CONFIG_PACKAGE_luci-app-quickstart=y$' .config               || { echo "::error::Quickstart 首页未启用（全仓统一要求）"; exit 1; }
+          else
+            echo '::warning::源码无 luci-app-quickstart，回落标准 LuCI 首页'
           fi
 
           # WiFi 驱动/固件：MULTI_PROFILE + PER_DEVICE_ROOTFS 下 DEVICE_PACKAGES 是在镜像阶段
