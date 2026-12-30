@@ -1,0 +1,40 @@
+name: _DIAG miniupnpd build error
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build miniupnpd verbose
+        run: |
+          set +e
+          git clone -q --depth 1 -b openwrt-25.12 https://github.com/immortalwrt/immortalwrt openwrt
+          cd openwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          make defconfig
+          echo "CONFIG_PACKAGE_luci-app-upnp=y" >> .config
+          make defconfig
+          grep -E 'CONFIG_PACKAGE_(miniupnpd|luci-app-upnp)' .config
+          make -j"$(nproc)" package/feeds/packages/miniupnpd/compile > build1.log 2>&1
+          echo "PHASE1=$?"
+          tail -40 build1.log
+          make -j1 V=s package/feeds/packages/miniupnpd/compile > build2.log 2>&1
+          echo "PHASE2=$?"
+          grep -n -i -E "error:|failed|miniupnpd" build2.log | tail -80
+          tail -120 build2.log
+          find logs -type f 2>/dev/null | grep -i miniupnpd | head -20
+
+      - name: Upload diagnostic logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: diag-miniupnpd
+          path: |
+            openwrt/build1.log
+            openwrt/build2.log
+            openwrt/logs
+          if-no-files-found: warn
