@@ -35,6 +35,9 @@ jobs:
           echo "CONFIG_PACKAGE_luci-app-upnp=y" >> .config
           make defconfig
           grep -E 'CONFIG_PACKAGE_(miniupnpd|luci-app-upnp)' .config
+          make -j"$(nproc)" tools/compile toolchain/compile > tools.log 2>&1
+          echo "TOOLS=$?"
+          tail -30 tools.log
           make -j"$(nproc)" package/feeds/packages/miniupnpd/compile > build1.log 2>&1
           echo "PHASE1=$?"
           tail -40 build1.log
