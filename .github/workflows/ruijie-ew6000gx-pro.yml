@@ -46,7 +46,7 @@ concurrency:
 env:
   TZ: Asia/Shanghai
   DIST: 'Lede'
-  PREFIX: 'lede'
+  FW_PREFIX: 'lede'
   VERSION: '25.12'
   THEME: 'vantage'
   HOME_APP: 'standard'
@@ -795,9 +795,9 @@ jobs:
             [ -e "$f" ] || continue
             b=$(basename "$f")
             case "$b" in
-              "$PREFIX"-*) : ;;
-              openwrt-*) mv -f "$f" "out/${PREFIX}-${b#openwrt-}" ;;
-              mediatek-*) mv -f "$f" "out/${PREFIX}-${b}" ;;
+              "$FW_PREFIX"-*) : ;;
+              openwrt-*) mv -f "$f" "out/${FW_PREFIX}-${b#openwrt-}" ;;
+              mediatek-*) mv -f "$f" "out/${FW_PREFIX}-${b}" ;;
             esac
           done
           # 同一镜像可能同时存在 openwrt- 前缀与发行版前缀两份，只留发行版那份
@@ -807,7 +807,7 @@ jobs:
             case "$b" in
               openwrt-*)
                 base=${b#openwrt-}
-                if [ -e "out/${PREFIX}-$base" ]; then rm -f "$f"; fi
+                if [ -e "out/${FW_PREFIX}-$base" ]; then rm -f "$f"; fi
                 ;;
             esac
           done
@@ -821,7 +821,7 @@ jobs:
           if ls out/ | grep -qiE 'preloader|bl31|\.fip$|gpt|recovery'; then
             echo "::error::产物里出现引导工件，拒绝发布"; ls out; exit 1
           fi
-          ls out | grep -q "^${PREFIX}-" || { echo "::error::产物名不是 ${PREFIX}- 前缀"; ls out; exit 1; }
+          ls out | grep -q "^${FW_PREFIX}-" || { echo "::error::产物名不是 ${FW_PREFIX}- 前缀"; ls out; exit 1; }
 
           # 端到端校验：无线驱动 / 主题 / iStore / 中文必须真的在最终 rootfs 里。
           # 本步骤开了 nullglob + set -u，两个坑必须避开：
@@ -941,7 +941,7 @@ jobs:
         run: |
           set -uo pipefail
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
-          TAG="${PREFIX}-${VERSION}-${DATE}-ew6000gx-pro"
+          TAG="${FW_PREFIX}-${VERSION}-${DATE}-ew6000gx-pro"
           if gh release view "$TAG" >/dev/null 2>&1; then
             TAG="${TAG}-r${GITHUB_RUN_NUMBER}"
           fi

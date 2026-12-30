@@ -39,7 +39,7 @@ concurrency:
 env:
   TZ: Asia/Shanghai
   DIST: Lede
-  PREFIX: lede
+  FW_PREFIX: lede
   VERSION: '24.10'
   THEME: vantage
   DEVICE: sl_3000-emmc
@@ -836,7 +836,7 @@ jobs:
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
           sysup=( "$B"/*sl_3000-emmc-squashfs-sysupgrade.bin )
           [ "${#sysup[@]}" -eq 1 ] || { echo "::error::sysupgrade 数量异常"; ls -lh "$B"; exit 1; }
-          cp -f "${sysup[0]}" "out/${PREFIX}-${VERSION}-${DATE}-sl3000-emmc-squashfs-sysupgrade.bin"
+          cp -f "${sysup[0]}" "out/${FW_PREFIX}-${VERSION}-${DATE}-sl3000-emmc-squashfs-sysupgrade.bin"
 
           # 端到端包清单：无线驱动 / 主题 / 市场 / 中文 必须真的在 rootfs 里
           PKGS=$(mktemp)
@@ -934,7 +934,7 @@ jobs:
         run: |
           set -uo pipefail
           DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
-          TAG="${PREFIX}-${VERSION}-${DATE}-sl3000"
+          TAG="${FW_PREFIX}-${VERSION}-${DATE}-sl3000"
           if gh release view "$TAG" >/dev/null 2>&1; then
             TAG="${TAG}-r${GITHUB_RUN_NUMBER}"
           fi
